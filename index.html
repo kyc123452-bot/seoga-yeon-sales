@@ -3,227 +3,372 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#191f28">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="서가 연 판매">
 <title>서가, 연 판매</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-/* 카운터 옆 종이 가격표를 휴대폰으로 옮긴 계산기.
-   위: 검정 띠에 총액(가장 큰 숫자) / 가운데: 『책』 10줄, 줄을 누르면 +1 / 아래: 되돌리기·초기화·정산 복사.
-   흰 바탕, 먹색 글자, 판매된 줄만 파랑 하나로 표시. Pretendard. 다크모드 없음. */
-:root{--bg:#fff;--ink:#191f28;--sub:#6b7684;--faint:#c4cad1;--line:#eceef1;--soft:#f4f5f7;--acc:#2453c8;--warn:#d63a2f}
-html{color-scheme:light}
+/* 카운터용 작은 POS. 한 화면, 스크롤 없음.
+   계산 탭: 12칸 버튼(누르면 +1, − 로 빼기) / 아래 합계 + 계산하기 / 맨 아래 계산·달력 탭.
+   달력 탭: 날짜 칸마다 그날 매출, 날짜를 누르면 품목별 수량과 결제 내역.
+   흰 바탕, 먹색 글자, 담긴 품목과 결제만 파랑. Pretendard. 다크모드 없음. */
+:root{--bg:#fff;--ink:#191f28;--sub:#6b7684;--faint:#c4cad1;--line:#d1d6db;--rule:#e5e8eb;--soft:#f2f4f6;--acc:#2453c8;--accbg:#eef3ff;--warn:#d63a2f}
+html{color-scheme:light;height:100%}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;word-break:keep-all;touch-action:manipulation;-webkit-text-size-adjust:100%}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
-.wrap{max-width:560px;margin:0 auto}
-.top{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 20px 16px}
-.top .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.shop{font-size:15px;font-weight:600}
-.card{font-size:13px;color:#b0b8c1}
-.total{margin-top:6px}
-.sum{font-size:clamp(34px,10.5vw,46px);font-weight:700;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
-.qty{font-size:18px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
-.hint{margin:0;padding:14px 20px 6px;font-size:14px;color:var(--sub)}
-.list{list-style:none;margin:0;padding:0}
-.item{display:grid;grid-template-columns:minmax(0,1fr) 60px;border-bottom:1px solid var(--line)}
-.add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 4px 14px 20px;background:none;border:0;text-align:left;min-height:72px;transition:background-color .12s}
-.add:active{background:var(--soft)}
-.name{display:block;font-size:16px;font-weight:600;line-height:1.35}
-.meta{display:block;margin-top:2px;font-size:14px;color:var(--sub)}
-.meta b{font-weight:500;color:var(--ink);white-space:nowrap}
-.tally{text-align:right}
-.n{display:block;font-size:28px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--faint)}
-.part{display:block;font-size:13px;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
-.on .n{color:var(--acc)}
-.minus{display:grid;place-items:center;background:none;border:0;padding:0}
-.minus span{display:grid;place-items:center;width:36px;height:36px;border:1px solid #d1d6db;border-radius:50%;font-size:20px;line-height:1;color:var(--sub)}
-.minus:active span{background:var(--soft)}
-.minus:disabled{cursor:default}
-.minus:disabled span{opacity:.35}
+body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;touch-action:manipulation;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;cursor:pointer;margin:0;padding:0;background:none;border:0}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app{height:100%;height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column}
+.top{flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--rule)}
+.shop{font-size:16px;font-weight:700;white-space:nowrap}
+.shop small{font-size:13px;font-weight:500;color:var(--sub);margin-left:6px}
+.today{font-size:14px;color:var(--sub);white-space:nowrap}
+.today b{color:var(--ink);font-variant-numeric:tabular-nums}
+.view{flex:1;min-height:0;display:none;flex-direction:column}
+.view.show{display:flex}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));gap:8px;padding:10px 12px}
+.it{display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:9px 8px 7px 12px;border:1.5px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;overflow:hidden;transition:background-color .12s,border-color .12s}
+.it:active{background:var(--soft)}
+.it.on{background:var(--accbg);border-color:var(--acc)}
+.t{font-size:clamp(13px,1.95vh,15px);font-weight:600;line-height:1.26;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.goods .t{font-size:clamp(15px,2.2vh,17px)}
+.ft{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.pr{font-size:13px;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
+.step{display:flex;align-items:center;flex:none}
+.sb{display:grid;place-items:center;width:clamp(28px,8.4vw,34px);height:clamp(28px,8.4vw,34px);border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;line-height:1;font-weight:500}
+.sb.plus{background:var(--ink);border-color:var(--ink);color:#fff}
+.it.on .sb.plus{background:var(--acc);border-color:var(--acc)}
+.sb:disabled{opacity:.3;cursor:default}
+.n{min-width:22px;text-align:center;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--faint)}
+.it.on .n{color:var(--acc)}
 .bump{animation:bump .22s ease-out}
-@keyframes bump{from{transform:scale(1.3)}to{transform:none}}
-.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:16px 20px}
-.btn{min-height:50px;border-radius:12px;border:1px solid #d1d6db;background:#fff;font-size:16px;font-weight:600}
-.btn:active{background:var(--soft)}
-.btn:disabled{color:var(--faint);border-color:var(--line);cursor:default}
-.btn.danger{color:var(--warn)}
-.btn.armed{background:var(--warn);border-color:var(--warn);color:#fff}
-.report{margin:8px 20px 0;padding:18px 0 calc(28px + env(safe-area-inset-bottom));border-top:1px solid var(--ink)}
-.report h2{margin:0 0 10px;font-size:18px}
+@keyframes bump{from{transform:scale(1.4)}to{transform:none}}
+.pay{flex:none;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;border-top:1px solid var(--rule)}
+.tot{flex:1}
+.tot .l{display:block;font-size:13px;color:var(--sub)}
+.tot .w{display:block;font-size:clamp(22px,6.6vw,28px);font-weight:700;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.go{flex:none;min-width:136px;height:54px;padding:0 16px;border-radius:14px;background:var(--acc);color:#fff;font-size:17px;font-weight:700}
+.go:active{background:#1c45ad}
+.go:disabled{background:var(--soft);color:var(--faint);cursor:default}
+.tabs{flex:none;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom)}
+.tab{height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:600;color:var(--faint)}
+.tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab[aria-selected=true]{color:var(--ink)}
+.cal{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px 24px}
+.mh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mh h2{margin:0;font-size:20px;font-weight:700}
+.nav{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);font-size:20px}
+.nav:active{background:var(--soft)}
+.ms{margin:6px 0 12px;font-size:15px;color:var(--sub)}
+.ms b{color:var(--ink);font-variant-numeric:tabular-nums}
+.wk,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wk span{text-align:center;font-size:13px;color:var(--sub);padding:2px 0 4px}
+.wk span:first-child{color:var(--warn)}
+.d{min-height:54px;border-radius:10px;padding:6px 1px 4px;display:flex;flex-direction:column;align-items:center;gap:1px;border:1.5px solid transparent}
+.d .dn{font-size:14px;font-weight:600;line-height:1.2}
+.d .da{font-size:13px;line-height:1.2;color:var(--acc);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.d.has{background:var(--accbg)}
+.d.today .dn{color:var(--acc);text-decoration:underline;text-underline-offset:3px}
+.d.sel{border-color:var(--ink)}
+.d.blank{visibility:hidden}
+.dd{margin-top:16px;border-top:1px solid var(--ink);padding-top:14px}
+.ddh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.ddh h3{margin:0;font-size:18px}
+.ddw{font-size:22px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sub{margin:2px 0 0;font-size:14px;color:var(--sub)}
+.dd h4{margin:16px 0 4px;font-size:15px}
 .lines{list-style:none;margin:0;padding:0}
-.lines li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;padding:7px 0;font-size:15px;border-bottom:1px solid var(--line)}
+.lines li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:8px 0;font-size:15px;border-bottom:1px solid var(--rule)}
 .lines .c,.lines .w{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
 .lines .c{color:var(--sub)}
-.lines .all{border-bottom:0;padding-top:12px;font-weight:700;font-size:16px}
-.lines .all .c{color:var(--ink)}
-.empty{margin:0;color:var(--sub);font-size:15px}
-.copy{width:100%;margin-top:16px;background:var(--ink);border-color:var(--ink);color:#fff}
-.copy:active{background:#333d4b}
-.copy:disabled{background:var(--soft);border-color:var(--soft);color:var(--faint)}
-@media(prefers-reduced-motion:reduce){.bump{animation:none}.add{transition:none}}
+.tx li{grid-template-columns:auto minmax(0,1fr) auto auto}
+.tx .tm{color:var(--sub);font-variant-numeric:tabular-nums}
+.tx .sm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cx{height:36px;padding:0 10px;border-radius:9px;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--warn);white-space:nowrap}
+.cx.armed{background:var(--warn);border-color:var(--warn);color:#fff}
+.empty{margin:12px 0 0;color:var(--sub);font-size:15px}
+.copy{width:100%;height:50px;margin-top:16px;border-radius:12px;background:var(--ink);color:#fff;font-size:16px;font-weight:600}
+.done{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:rgba(25,31,40,.45);padding:24px}
+.done.show{display:grid}
+.box{background:#fff;border-radius:20px;padding:28px 32px 24px;text-align:center;min-width:240px;animation:pop .22s ease-out}
+.box svg{width:56px;height:56px}
+.box .dt{margin-top:10px;font-size:17px;font-weight:700}
+.box .dw{font-size:32px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.box .dl{font-size:14px;color:var(--sub)}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+@media(max-height:720px){.t{-webkit-line-clamp:1}.grid{gap:6px;padding:8px 10px}.it{padding-top:7px;padding-bottom:5px}.pay{padding-top:8px;padding-bottom:8px}.go{height:50px}.tab{height:50px}}
+@media(max-width:370px){.won{display:none}}
+@media(prefers-reduced-motion:reduce){.bump,.box{animation:none}.it{transition:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="app" id="app">
   <header class="top">
-    <div class="row"><span class="shop">서가, 연 · 4층 카운터</span><span class="card">카드 결제만</span></div>
-    <div class="row total"><span class="sum" id="sum">0원</span><span class="qty" id="qty">0권</span></div>
+    <span class="shop">서가, 연<small>카드 결제만</small></span>
+    <span class="today">오늘 <b id="today">0원</b></span>
   </header>
 
-  <p class="hint">책을 누르면 1권씩 더해져요. 잘못 눌렀으면 오른쪽 − 버튼.</p>
-  <ul class="list" id="list"></ul>
-
-  <div class="tools">
-    <button class="btn" id="undo" type="button">되돌리기</button>
-    <button class="btn danger" id="reset" type="button">초기화</button>
-  </div>
-
-  <section class="report" aria-labelledby="rh">
-    <h2 id="rh">정산</h2>
-    <div id="report"></div>
-    <button class="btn copy" id="copy" type="button">정산 내용 복사</button>
+  <section class="view show" id="v-calc" aria-label="계산">
+    <div class="grid" id="grid"></div>
+    <div class="pay">
+      <div class="tot"><span class="l" id="cnt">담은 것 없음</span><span class="w" id="sum">0원</span></div>
+      <button class="go" id="go" type="button">계산하기</button>
+    </div>
   </section>
+
+  <section class="view" id="v-cal" aria-label="달력">
+    <div class="cal" id="cal">
+      <div class="mh">
+        <button class="nav" id="prev" type="button" aria-label="이전 달">‹</button>
+        <h2 id="mtitle"></h2>
+        <button class="nav" id="next" type="button" aria-label="다음 달">›</button>
+      </div>
+      <p class="ms" id="msum"></p>
+      <div class="wk"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+      <div class="days" id="days"></div>
+      <div class="dd" id="dd"></div>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" id="t-calc" role="tab" aria-selected="true" type="button">
+      <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M9 12h.01M12 12h.01M15 12h.01M9 15.5h.01M12 15.5h.01M15 15.5h.01"/></svg>계산
+    </button>
+    <button class="tab" id="t-cal" role="tab" aria-selected="false" type="button">
+      <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>달력
+    </button>
+  </nav>
+</div>
+
+<div class="done" id="done" role="status" aria-live="polite">
+  <div class="box">
+    <svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="28" fill="#2453c8"/><path d="M17 29l7.5 7.5L39.5 21" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="dt">결제 완료</div>
+    <div class="dw" id="dw">0원</div>
+    <div class="dl" id="dl"></div>
+  </div>
 </div>
 
 <script>
 {
-  const BOOKS = [
-    { t: '어쩌다 보니 ADHD에 은둔형 외톨이까지 맡게 되었습니다', a: '강주혜', p: 15000 },
-    { t: '하필이면 겨울', a: '김교보', p: 18000 },
-    { t: '골목 끝에서 기다리던 사람', a: '김대건', p: 15000 },
-    { t: '평범한 문장을 위한 주석', a: '란초', p: 15000 },
-    { t: '집을 나온 사람은 어떻게 집이 되는가', a: '박나결', p: 18000 },
-    { t: '비나이다', a: '박설화', p: 18000 },
-    { t: '장마일기', a: '박정현', p: 15000 },
-    { t: '완벽한 궤도', a: '서이안', p: 15000 },
-    { t: '30개의 조각', a: '안석범', p: 20000 },
-    { t: '우방라일락아파트와 목련아파트 사이', a: '황사랑', p: 20000 }
+  const ITEMS = [
+    { id: 'b01', t: '어쩌다 보니 ADHD에 은둔형 외톨이까지 맡게 되었습니다', a: '강주혜', p: 15000, u: '권' },
+    { id: 'b02', t: '하필이면 겨울', a: '김교보', p: 18000, u: '권' },
+    { id: 'b03', t: '골목 끝에서 기다리던 사람', a: '김대건', p: 15000, u: '권' },
+    { id: 'b04', t: '평범한 문장을 위한 주석', a: '란초', p: 15000, u: '권' },
+    { id: 'b05', t: '집을 나온 사람은 어떻게 집이 되는가', a: '박나결', p: 18000, u: '권' },
+    { id: 'b06', t: '비나이다', a: '박설화', p: 18000, u: '권' },
+    { id: 'b07', t: '장마일기', a: '박정현', p: 15000, u: '권' },
+    { id: 'b08', t: '완벽한 궤도', a: '서이안', p: 15000, u: '권' },
+    { id: 'b09', t: '30개의 조각', a: '안석범', p: 20000, u: '권' },
+    { id: 'b10', t: '우방라일락아파트와 목련아파트 사이', a: '황사랑', p: 20000, u: '권' },
+    { id: 'poster', t: '포스터', a: '', p: 4000, u: '개', g: true },
+    { id: 'bookmark', t: '책갈피', a: '', p: 2500, u: '개', g: true }
   ];
-  const KEY = 'seoga-yeon-sales-v1';
-  const won = n => n.toLocaleString('ko-KR') + '원';
+  const KEY = 'seoga-yeon-pos-v2';
+  const OLD_KEY = 'seoga-yeon-sales-v1';
+  const ORDER = Object.fromEntries(ITEMS.map((it, i) => [it.id, i]));
+  const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 
-  let counts = BOOKS.map(() => 0);
-  let history = [];
+  const won = n => n.toLocaleString('ko-KR') + '원';
+  const pad = n => String(n).padStart(2, '0');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const short = n => n >= 1000000 ? Math.round(n / 10000) + '만' : n >= 10000 ? (Math.round(n / 1000) / 10) + '만' : n.toLocaleString('ko-KR');
+  const isSale = s => s && typeof s.id === 'string' && Number.isFinite(s.ts) && Array.isArray(s.lines) && Number.isFinite(s.total);
+
+  let cart = Object.fromEntries(ITEMS.map(it => [it.id, 0]));
+  let sales = [];
 
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (saved && Array.isArray(saved.c) && saved.c.length === BOOKS.length) {
-      counts = saved.c.map(v => Math.max(0, Math.floor(Number(v)) || 0));
-      history = Array.isArray(saved.h) ? saved.h.filter(x => x && Number.isInteger(x.i) && x.i >= 0 && x.i < BOOKS.length && (x.d === 1 || x.d === -1)) : [];
+    if (saved) {
+      if (saved.cart) for (const id in cart) cart[id] = Math.max(0, Math.floor(Number(saved.cart[id])) || 0);
+      if (Array.isArray(saved.sales)) sales = saved.sales.filter(isSale);
+    } else {
+      const old = JSON.parse(localStorage.getItem(OLD_KEY) || 'null');
+      if (old && Array.isArray(old.c)) old.c.slice(0, 10).forEach((v, i) => { cart[ITEMS[i].id] = Math.max(0, Math.floor(Number(v)) || 0); });
     }
   } catch (e) {}
 
   const save = () => {
-    try { localStorage.setItem(KEY, JSON.stringify({ c: counts, h: history.slice(-500) })); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify({ cart, sales })); } catch (e) {}
   };
 
-  const list = document.getElementById('list');
-  list.innerHTML = BOOKS.map((b, i) => `
-    <li class="item" data-i="${i}">
-      <button class="add" type="button" aria-label="『${b.t}』 1권 추가">
-        <span><span class="name">『${b.t}』</span><span class="meta">${b.a} · <b>${won(b.p)}</b></span></span>
-        <span class="tally"><span class="n">0</span><span class="part">0원</span></span>
-      </button>
-      <button class="minus" type="button" aria-label="『${b.t}』 1권 빼기"><span>−</span></button>
-    </li>`).join('');
-  const rows = [...list.children];
+  const $ = id => document.getElementById(id);
+  const grid = $('grid');
+  grid.innerHTML = ITEMS.map(it => `
+    <div class="it${it.g ? ' goods' : ''}" data-id="${it.id}">
+      <span class="t">${esc(it.t)}</span>
+      <span class="ft">
+        <span class="pr">${it.p.toLocaleString('ko-KR')}<span class="won">원</span></span>
+        <span class="step">
+          <button class="sb mi" type="button" aria-label="${esc(it.t)} 빼기">−</button>
+          <span class="n">0</span>
+          <button class="sb plus" type="button" aria-label="${esc(it.t)} 더하기">+</button>
+        </span>
+      </span>
+    </div>`).join('');
+  const cards = Object.fromEntries([...grid.children].map(el => [el.dataset.id, el]));
 
-  const sumEl = document.getElementById('sum');
-  const qtyEl = document.getElementById('qty');
-  const undoBtn = document.getElementById('undo');
-  const resetBtn = document.getElementById('reset');
-  const copyBtn = document.getElementById('copy');
-  const reportEl = document.getElementById('report');
+  const cartTotals = () => ITEMS.reduce((a, it) => ({ q: a.q + cart[it.id], w: a.w + cart[it.id] * it.p }), { q: 0, w: 0 });
 
-  const totals = () => counts.reduce((acc, c, i) => ({ q: acc.q + c, w: acc.w + c * BOOKS[i].p }), { q: 0, w: 0 });
-
-  const render = () => {
-    rows.forEach((row, i) => {
-      const c = counts[i];
-      row.classList.toggle('on', c > 0);
-      row.querySelector('.n').textContent = c;
-      row.querySelector('.part').textContent = won(c * BOOKS[i].p);
-      row.querySelector('.minus').disabled = c === 0;
-    });
-    const { q, w } = totals();
-    sumEl.textContent = won(w);
-    qtyEl.textContent = q + '권';
-    undoBtn.disabled = history.length === 0;
-    copyBtn.disabled = q === 0;
-
-    const sold = BOOKS.map((b, i) => ({ b, c: counts[i] })).filter(x => x.c > 0);
-    if (!sold.length) {
-      reportEl.innerHTML = '<p class="empty">아직 판매한 책이 없어요.</p>';
-      return;
+  const byDay = () => {
+    const m = {};
+    for (const s of sales) {
+      const k = keyOf(new Date(s.ts));
+      (m[k] = m[k] || { w: 0, q: 0, list: [] });
+      m[k].w += s.total;
+      m[k].q += s.lines.reduce((a, l) => a + l.c, 0);
+      m[k].list.push(s);
     }
-    reportEl.innerHTML = '<ul class="lines">' +
-      sold.map(x => `<li><span>『${x.b.t}』</span><span class="c">${x.c}권</span><span class="w">${won(x.c * x.b.p)}</span></li>`).join('') +
-      `<li class="all"><span>합계</span><span class="c">${q}권</span><span class="w">${won(w)}</span></li></ul>`;
+    return m;
   };
 
-  const bump = i => {
-    const n = rows[i].querySelector('.n');
+  const renderTop = () => {
+    const d = byDay()[keyOf(new Date())];
+    $('today').textContent = won(d ? d.w : 0);
+  };
+
+  const renderCalc = () => {
+    for (const it of ITEMS) {
+      const el = cards[it.id];
+      const c = cart[it.id];
+      el.classList.toggle('on', c > 0);
+      el.querySelector('.n').textContent = c;
+      el.querySelector('.mi').disabled = c === 0;
+    }
+    const { q, w } = cartTotals();
+    $('sum').textContent = won(w);
+    $('cnt').textContent = q ? `합계 · ${q}개` : '담은 것 없음';
+    $('go').disabled = q === 0;
+    renderTop();
+  };
+
+  const bump = id => {
+    const n = cards[id].querySelector('.n');
     n.classList.remove('bump');
     void n.offsetWidth;
     n.classList.add('bump');
   };
+  const buzz = () => { try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} };
 
-  const change = (i, d) => {
-    if (d < 0 && counts[i] === 0) return;
-    counts[i] += d;
-    history.push({ i, d });
-    if (history.length > 500) history = history.slice(-500);
+  grid.addEventListener('click', e => {
+    const el = e.target.closest('.it');
+    if (!el) return;
+    const id = el.dataset.id;
+    if (e.target.closest('.mi')) {
+      if (!cart[id]) return;
+      cart[id] -= 1;
+    } else {
+      cart[id] += 1;
+    }
     save();
-    render();
-    if (d > 0) bump(i);
-    try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
-  };
-
-  list.addEventListener('click', e => {
-    const row = e.target.closest('.item');
-    if (!row) return;
-    const i = Number(row.dataset.i);
-    if (e.target.closest('.add')) change(i, 1);
-    else if (e.target.closest('.minus')) change(i, -1);
+    renderCalc();
+    bump(id);
+    buzz();
   });
 
-  undoBtn.addEventListener('click', () => {
-    const last = history.pop();
-    if (!last) return;
-    counts[last.i] = Math.max(0, counts[last.i] - last.d);
+  let doneTimer = null;
+  const hideDone = () => { clearTimeout(doneTimer); $('done').classList.remove('show'); };
+  $('done').addEventListener('click', hideDone);
+
+  $('go').addEventListener('click', () => {
+    const lines = ITEMS.filter(it => cart[it.id] > 0).map(it => ({ id: it.id, n: it.t, p: it.p, c: cart[it.id], u: it.u }));
+    if (!lines.length) return;
+    const total = lines.reduce((a, l) => a + l.p * l.c, 0);
+    const qty = lines.reduce((a, l) => a + l.c, 0);
+    sales.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(), lines, total });
+    for (const id in cart) cart[id] = 0;
     save();
-    render();
+    renderCalc();
+    $('dw').textContent = won(total);
+    $('dl').textContent = `${qty}개 · ${lines.length === 1 ? lines[0].n : lines[0].n + ' 외 ' + (lines.length - 1)}`;
+    $('done').classList.add('show');
+    clearTimeout(doneTimer);
+    doneTimer = setTimeout(hideDone, 1500);
+    buzz();
   });
 
-  let armTimer = null;
-  const disarm = () => {
-    clearTimeout(armTimer);
-    resetBtn.classList.remove('armed');
-    resetBtn.textContent = '초기화';
+  const now0 = new Date();
+  let vy = now0.getFullYear();
+  let vm = now0.getMonth();
+  let sel = keyOf(now0);
+
+  const renderCal = () => {
+    const days = byDay();
+    const todayKey = keyOf(new Date());
+    $('mtitle').textContent = `${vy}년 ${vm + 1}월`;
+    const first = new Date(vy, vm, 1).getDay();
+    const last = new Date(vy, vm + 1, 0).getDate();
+    let mw = 0, mq = 0, mn = 0;
+    let html = '';
+    for (let i = 0; i < first; i++) html += '<span class="d blank"></span>';
+    for (let d = 1; d <= last; d++) {
+      const k = `${vy}-${pad(vm + 1)}-${pad(d)}`;
+      const r = days[k];
+      if (r) { mw += r.w; mq += r.q; mn += 1; }
+      const cls = ['d', r ? 'has' : '', k === todayKey ? 'today' : '', k === sel ? 'sel' : ''].filter(Boolean).join(' ');
+      html += `<button class="${cls}" type="button" data-k="${k}" aria-label="${vm + 1}월 ${d}일${r ? ' ' + won(r.w) : ''}"><span class="dn">${d}</span>${r ? `<span class="da">${short(r.w)}</span>` : ''}</button>`;
+    }
+    $('days').innerHTML = html;
+    $('msum').innerHTML = mn ? `${vm + 1}월 매출 <b>${won(mw)}</b> · ${mq}개 · ${mn}일 판매` : `${vm + 1}월 판매 기록이 없어요.`;
+    renderDay(days);
   };
-  resetBtn.addEventListener('click', () => {
-    if (!resetBtn.classList.contains('armed')) {
-      resetBtn.classList.add('armed');
-      resetBtn.textContent = '한 번 더 누르면 0으로';
-      armTimer = setTimeout(disarm, 3000);
+
+  const renderDay = days => {
+    const [y, m, d] = sel.split('-').map(Number);
+    const date = new Date(y, m - 1, d);
+    const title = `${m}월 ${d}일 (${DOW[date.getDay()]})`;
+    const r = days[sel];
+    if (!r) {
+      $('dd').innerHTML = `<div class="ddh"><h3>${title}</h3><span class="ddw">0원</span></div><p class="empty">판매 기록이 없어요.</p>`;
       return;
     }
-    disarm();
-    counts = BOOKS.map(() => 0);
-    history = [];
-    save();
-    render();
-  });
+    const agg = {};
+    for (const s of r.list) for (const l of s.lines) {
+      const a = (agg[l.id] = agg[l.id] || { n: l.n, u: l.u || '개', c: 0, w: 0 });
+      a.c += l.c;
+      a.w += l.c * l.p;
+    }
+    const rows = Object.entries(agg).sort((a, b) => (ORDER[a[0]] ?? 99) - (ORDER[b[0]] ?? 99))
+      .map(([, a]) => `<li><span>${esc(a.n)}</span><span class="c">${a.c}${esc(a.u)}</span><span class="w">${won(a.w)}</span></li>`).join('');
+    const tx = [...r.list].sort((a, b) => b.ts - a.ts).map(s => {
+      const t = new Date(s.ts);
+      const label = s.lines.length === 1 ? `${s.lines[0].n} ${s.lines[0].c}${s.lines[0].u || '개'}` : `${s.lines[0].n} 외 ${s.lines.length - 1}`;
+      return `<li><span class="tm">${pad(t.getHours())}:${pad(t.getMinutes())}</span><span class="sm">${esc(label)}</span><span class="w">${won(s.total)}</span><button class="cx" type="button" data-id="${esc(s.id)}">취소</button></li>`;
+    }).join('');
+    $('dd').innerHTML = `
+      <div class="ddh"><h3>${title}</h3><span class="ddw">${won(r.w)}</span></div>
+      <p class="sub">${r.q}개 · 결제 ${r.list.length}건</p>
+      <h4>품목별</h4><ul class="lines">${rows}</ul>
+      <h4>결제 내역</h4><ul class="lines tx">${tx}</ul>
+      <button class="copy" id="copy" type="button">이날 정산 복사</button>`;
+  };
 
-  const reportText = () => {
-    const { q, w } = totals();
-    const d = new Date();
-    const head = `서가, 연 판매 정산 (${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')})`;
-    const lines = BOOKS.map((b, i) => counts[i] ? `『${b.t}』 ${counts[i]}권 ${won(counts[i] * b.p)}` : null).filter(Boolean);
-    return [head, ...lines, `합계 ${q}권 ${won(w)}`].join('\n');
+  $('days').addEventListener('click', e => {
+    const b = e.target.closest('.d');
+    if (!b || !b.dataset.k) return;
+    sel = b.dataset.k;
+    renderCal();
+  });
+  $('prev').addEventListener('click', () => { vm -= 1; if (vm < 0) { vm = 11; vy -= 1; } renderCal(); });
+  $('next').addEventListener('click', () => { vm += 1; if (vm > 11) { vm = 0; vy += 1; } renderCal(); });
+
+  const dayText = () => {
+    const r = byDay()[sel];
+    const [, m, d] = sel.split('-').map(Number);
+    if (!r) return '';
+    const agg = {};
+    for (const s of r.list) for (const l of s.lines) {
+      const a = (agg[l.id] = agg[l.id] || { n: l.n, u: l.u || '개', c: 0, w: 0 });
+      a.c += l.c;
+      a.w += l.c * l.p;
+    }
+    const lines = Object.entries(agg).sort((a, b) => (ORDER[a[0]] ?? 99) - (ORDER[b[0]] ?? 99))
+      .map(([id, a]) => `${id.startsWith('b') ? '『' + a.n + '』' : a.n} ${a.c}${a.u} ${won(a.w)}`);
+    return [`서가, 연 ${m}월 ${d}일 판매`, ...lines, `합계 ${r.q}개 ${won(r.w)} (결제 ${r.list.length}건)`].join('\n');
   };
 
   const fallbackCopy = text => {
@@ -239,15 +384,47 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
     return ok;
   };
 
-  copyBtn.addEventListener('click', async () => {
-    const text = reportText();
-    let ok = false;
-    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { ok = fallbackCopy(text); }
-    copyBtn.textContent = ok ? '복사했어요' : '복사가 막혀 있어요';
-    setTimeout(() => { copyBtn.textContent = '정산 내용 복사'; }, 1600);
+  let armTimer = null;
+  $('dd').addEventListener('click', async e => {
+    const cx = e.target.closest('.cx');
+    if (cx) {
+      if (!cx.classList.contains('armed')) {
+        document.querySelectorAll('.cx.armed').forEach(b => { b.classList.remove('armed'); b.textContent = '취소'; });
+        cx.classList.add('armed');
+        cx.textContent = '한 번 더';
+        clearTimeout(armTimer);
+        armTimer = setTimeout(() => { cx.classList.remove('armed'); cx.textContent = '취소'; }, 3000);
+        return;
+      }
+      clearTimeout(armTimer);
+      sales = sales.filter(s => s.id !== cx.dataset.id);
+      save();
+      renderCal();
+      renderTop();
+      return;
+    }
+    const cp = e.target.closest('#copy');
+    if (cp) {
+      const text = dayText();
+      let ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true; } catch (err) { ok = fallbackCopy(text); }
+      cp.textContent = ok ? '복사했어요' : '복사가 막혀 있어요';
+      setTimeout(() => { cp.textContent = '이날 정산 복사'; }, 1600);
+    }
   });
 
-  render();
+  const setTab = name => {
+    const cal = name === 'cal';
+    $('v-calc').classList.toggle('show', !cal);
+    $('v-cal').classList.toggle('show', cal);
+    $('t-calc').setAttribute('aria-selected', String(!cal));
+    $('t-cal').setAttribute('aria-selected', String(cal));
+    if (cal) renderCal(); else renderCalc();
+  };
+  $('t-calc').addEventListener('click', () => setTab('calc'));
+  $('t-cal').addEventListener('click', () => setTab('cal'));
+
+  renderCalc();
 }
 </script>
 </body>
