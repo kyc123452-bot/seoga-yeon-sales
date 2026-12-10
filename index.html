@@ -27,12 +27,15 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .today b{color:var(--ink);font-variant-numeric:tabular-nums}
 .view{flex:1;min-height:0;display:none;flex-direction:column}
 .view.show{display:flex}
-.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));gap:8px;padding:10px 12px}
-.it{display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:9px 8px 7px 12px;border:1.5px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;overflow:hidden;transition:background-color .12s,border-color .12s}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));gap:8px;padding:10px 12px}
+.it{grid-column:span 3;display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:9px 8px 7px 12px;border:1.5px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;overflow:hidden;transition:background-color .12s,border-color .12s}
 .it:active{background:var(--soft)}
 .it.on{background:var(--accbg);border-color:var(--acc)}
 .t{font-size:clamp(13px,1.95vh,15px);font-weight:600;line-height:1.26;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.goods .t{font-size:clamp(15px,2.2vh,17px)}
+.goods{grid-column:span 2;padding-right:10px}
+.goods .t{font-size:clamp(15px,2.2vh,17px);-webkit-line-clamp:1}
+.goods .ft{flex-direction:column;align-items:stretch;gap:2px}
+.goods .step{justify-content:space-between}
 .ft{display:flex;align-items:center;justify-content:space-between;gap:4px}
 .pr{font-size:13px;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
 .step{display:flex;align-items:center;flex:none}
@@ -164,7 +167,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     { id: 'b09', t: '30개의 조각', a: '안석범', p: 20000, u: '권' },
     { id: 'b10', t: '우방라일락아파트와 목련아파트 사이', a: '황사랑', p: 20000, u: '권' },
     { id: 'poster', t: '포스터', a: '', p: 4000, u: '개', g: true },
-    { id: 'bookmark', t: '책갈피', a: '', p: 2500, u: '개', g: true }
+    { id: 'bookmark', t: '책갈피', a: '', p: 2500, u: '개', g: true },
+    { id: 'bag', t: '봉투', a: '', p: 100, u: '장', g: true }
   ];
   const KEY = 'seoga-yeon-pos-v2';
   const OLD_KEY = 'seoga-yeon-sales-v1';
