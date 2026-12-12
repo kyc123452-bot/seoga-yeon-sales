@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="서가 연 대여">
+<title>서가, 연 대여·반납</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* 카운터용 대여·반납 장부. 판매 계산기와 같은 얼굴.
+   책 10권 한 줄씩: 대여를 누르면 시각이 찍히고, 반납을 누르면 반납 시각과 걸린 시간이 남는다.
+   흰 바탕, 먹색 글자, 나가 있는 책만 파랑. Pretendard. 다크모드 없음. */
+:root{--bg:#fff;--ink:#191f28;--sub:#6b7684;--line:#d1d6db;--rule:#e5e8eb;--soft:#f2f4f6;--acc:#2453c8;--accbg:#eef3ff}
+html{color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;touch-action:manipulation;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer;margin:0;padding:0;background:none;border:0;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app{max-width:560px;margin:0 auto}
+.top{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--rule)}
+.shop{font-size:16px;font-weight:700;white-space:nowrap}
+.shop small{font-size:13px;font-weight:500;color:var(--sub);margin-left:6px}
+.rs{font-size:14px;color:var(--sub);white-space:nowrap}
+.rs b{color:var(--acc)}
+main{padding:8px 16px calc(28px + env(safe-area-inset-bottom))}
+.rl{list-style:none;margin:0;padding:0}
+.rr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 8px 8px 12px;border-bottom:1px solid var(--rule)}
+.rr.out{background:var(--accbg);border-radius:12px;border-bottom-color:#fff}
+.rt{display:block;font-size:15px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm{display:block;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+.out .rm{color:var(--acc);font-weight:600}
+.rb{min-width:72px;height:44px;border-radius:12px;border:1px solid var(--ink);font-size:15px;font-weight:700}
+.rb:active{background:var(--soft)}
+.out .rb{background:var(--acc);border-color:var(--acc);color:#fff}
+.out .rb:active{background:#1c45ad}
+.lg h2{margin:24px 0 0;font-size:16px}
+.lgd{margin:12px 0 0;font-size:13px;color:var(--sub)}
+.lines{list-style:none;margin:0;padding:0}
+.lines li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:8px 0;font-size:15px;border-bottom:1px solid var(--rule)}
+.lines .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lines .tm{white-space:nowrap;font-variant-numeric:tabular-nums}
+.lines .du{min-width:4.5em;text-align:right;color:var(--sub);white-space:nowrap}
+.lines .open .du{color:var(--acc);font-weight:600}
+.empty{margin:12px 0 0;color:var(--sub);font-size:15px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <span class="shop">서가, 연<small>대여·반납</small></span>
+    <span class="rs" id="rsum"></span>
+  </header>
+  <main>
+    <ul class="rl" id="rl"></ul>
+    <section class="lg" id="rlog" aria-label="대여 기록"></section>
+  </main>
+</div>
+
+<script>
+{
+  const BOOKS = [
+    { id: 'b01', t: '어쩌다 보니 ADHD에 은둔형 외톨이까지 맡게 되었습니다' },
+    { id: 'b02', t: '하필이면 겨울' },
+    { id: 'b03', t: '골목 끝에서 기다리던 사람' },
+    { id: 'b04', t: '평범한 문장을 위한 주석' },
+    { id: 'b05', t: '집을 나온 사람은 어떻게 집이 되는가' },
+    { id: 'b06', t: '비나이다' },
+    { id: 'b07', t: '장마일기' },
+    { id: 'b08', t: '완벽한 궤도' },
+    { id: 'b09', t: '30개의 조각' },
+    { id: 'b10', t: '우방라일락아파트와 목련아파트 사이' }
+  ];
+  const KEY = 'seoga-yeon-rent-v1';
+  const POS_KEY = 'seoga-yeon-pos-v2';
+  const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+
+  const pad = n => String(n).padStart(2, '0');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const dur = ms => {
+    const m = Math.floor(ms / 60000);
+    if (m < 1) return '1분 미만';
+    if (m < 60) return m + '분';
+    return Math.floor(m / 60) + '시간' + (m % 60 ? ' ' + (m % 60) + '분' : '');
+  };
+  const since = ms => ms < 60000 ? '방금' : dur(ms) + '째';
+  const isRent = r => r && typeof r.id === 'string' && typeof r.bid === 'string' && Number.isFinite(r.out) && (r.back == null || Number.isFinite(r.back));
+
+  let log = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved && Array.isArray(saved.log)) {
+      log = saved.log.filter(isRent);
+    } else {
+      const pos = JSON.parse(localStorage.getItem(POS_KEY) || 'null');
+      if (pos && Array.isArray(pos.rentLog)) log = pos.rentLog.filter(isRent);
+    }
+  } catch (e) {}
+
+  const save = () => {
+    try { localStorage.setItem(KEY, JSON.stringify({ log: log.slice(-1000) })); } catch (e) {}
+  };
+  const $ = id => document.getElementById(id);
+  const openOf = bid => log.find(r => r.bid === bid && !r.back);
+
+  const render = () => {
+    const now = Date.now();
+    let outN = 0;
+    $('rl').innerHTML = BOOKS.map(b => {
+      const o = openOf(b.id);
+      if (o) outN += 1;
+      const meta = o ? `${hm(new Date(o.out))} 대여 · ${since(now - o.out)}` : '대여 가능';
+      return `<li class="rr${o ? ' out' : ''}"><span><span class="rt">${esc(b.t)}</span><span class="rm">${meta}</span></span><button class="rb" type="button" data-bid="${b.id}" aria-label="${esc(b.t)} ${o ? '반납' : '대여'}">${o ? '반납' : '대여'}</button></li>`;
+    }).join('');
+    $('rsum').innerHTML = `대여 중 <b>${outN}권</b> · 있음 ${BOOKS.length - outN}권`;
+
+    const recent = [...log].sort((a, b) => b.out - a.out).slice(0, 100);
+    if (!recent.length) {
+      $('rlog').innerHTML = '<h2>대여 기록</h2><p class="empty">아직 대여 기록이 없어요.</p>';
+      return;
+    }
+    let html = '<h2>대여 기록</h2>';
+    let day = '';
+    for (const r of recent) {
+      const od = new Date(r.out);
+      const k = keyOf(od);
+      if (k !== day) {
+        if (day) html += '</ul>';
+        day = k;
+        html += `<p class="lgd">${od.getMonth() + 1}월 ${od.getDate()}일 (${DOW[od.getDay()]})</p><ul class="lines">`;
+      }
+      let back = '대여 중';
+      if (r.back) {
+        const bd = new Date(r.back);
+        back = keyOf(bd) === k ? hm(bd) : `${bd.getMonth() + 1}/${bd.getDate()} ${hm(bd)}`;
+      }
+      html += `<li class="${r.back ? '' : 'open'}"><span class="nm">${esc(r.n)}</span><span class="tm">${hm(od)} → ${back}</span><span class="du">${r.back ? dur(r.back - r.out) : since(now - r.out)}</span></li>`;
+    }
+    $('rlog').innerHTML = html + '</ul>';
+  };
+
+  $('rl').addEventListener('click', e => {
+    const btn = e.target.closest('.rb');
+    if (!btn) return;
+    const b = BOOKS.find(x => x.id === btn.dataset.bid);
+    if (!b) return;
+    const o = openOf(b.id);
+    if (o) o.back = Date.now();
+    else log.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), bid: b.id, n: b.t, out: Date.now(), back: null });
+    save();
+    render();
+    try { navigator.vibrate && navigator.vibrate(12); } catch (err) {}
+  });
+
+  setInterval(() => { if (!document.hidden) render(); }, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+  render();
+}
+</script>
+</body>
+</html>

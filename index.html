@@ -54,32 +54,10 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .go{flex:none;min-width:136px;height:54px;padding:0 16px;border-radius:14px;background:var(--acc);color:#fff;font-size:17px;font-weight:700}
 .go:active{background:#1c45ad}
 .go:disabled{background:var(--soft);color:var(--faint);cursor:default}
-.tabs{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom)}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom)}
 .tab{height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:600;color:var(--faint)}
 .tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tab[aria-selected=true]{color:var(--ink)}
-.rent{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px 24px}
-.rh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
-.rh h2{margin:0;font-size:20px;font-weight:700}
-.rs{font-size:14px;color:var(--sub);white-space:nowrap}
-.rs b{color:var(--acc)}
-.rl{list-style:none;margin:0;padding:0}
-.rr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 8px 8px 12px;border-bottom:1px solid var(--rule)}
-.rr.out{background:var(--accbg);border-radius:12px;border-bottom-color:#fff}
-.rt{display:block;font-size:15px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rm{display:block;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
-.out .rm{color:var(--acc);font-weight:600}
-.rb{min-width:72px;height:44px;border-radius:12px;border:1px solid var(--ink);font-size:15px;font-weight:700}
-.rb:active{background:var(--soft)}
-.out .rb{background:var(--acc);border-color:var(--acc);color:#fff}
-.out .rb:active{background:#1c45ad}
-.lg h4{margin:22px 0 0;font-size:15px}
-.lgd{margin:12px 0 0;font-size:13px;color:var(--sub)}
-.lgl li{grid-template-columns:minmax(0,1fr) auto auto}
-.lgl .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lgl .tm{white-space:nowrap;font-variant-numeric:tabular-nums}
-.lgl .du{min-width:4.5em;text-align:right;color:var(--sub);white-space:nowrap}
-.lgl .open .du{color:var(--acc);font-weight:600}
 .cal{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px 24px}
 .mh{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .mh h2{margin:0;font-size:20px;font-weight:700}
@@ -142,14 +120,6 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     </div>
   </section>
 
-  <section class="view" id="v-rent" aria-label="대여·반납">
-    <div class="rent">
-      <div class="rh"><h2>대여·반납</h2><span class="rs" id="rsum"></span></div>
-      <ul class="rl" id="rl"></ul>
-      <div class="lg" id="rlog"></div>
-    </div>
-  </section>
-
   <section class="view" id="v-cal" aria-label="달력">
     <div class="cal" id="cal">
       <div class="mh">
@@ -167,9 +137,6 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <nav class="tabs" role="tablist">
     <button class="tab" id="t-calc" role="tab" aria-selected="true" type="button">
       <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M9 12h.01M12 12h.01M15 12h.01M9 15.5h.01M12 15.5h.01M15 15.5h.01"/></svg>계산
-    </button>
-    <button class="tab" id="t-rent" role="tab" aria-selected="false" type="button">
-      <svg viewBox="0 0 24 24"><path d="M3.5 5.8c2.6-1.1 5.4-1 8.5.9 3.1-1.9 5.9-2 8.5-.9v13c-2.6-1.1-5.4-1-8.5.9-3.1-1.9-5.9-2-8.5-.9z"/><path d="M12 6.7v13"/></svg>대여·반납
     </button>
     <button class="tab" id="t-cal" role="tab" aria-selected="false" type="button">
       <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>달력
@@ -217,7 +184,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 
   let cart = Object.fromEntries(ITEMS.map(it => [it.id, 0]));
   let sales = [];
-  let rentLog = [];
+  let rentLog = []; // 예전 대여 기록: 대여·반납 페이지가 처음 열릴 때 가져가도록 그대로 보관
   const isRent = r => r && typeof r.id === 'string' && typeof r.bid === 'string' && Number.isFinite(r.out) && (r.back == null || Number.isFinite(r.back));
 
   try {
@@ -453,68 +420,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     }
   });
 
-  const RENT_BOOKS = ITEMS.filter(it => !it.g);
-  const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  const dur = ms => {
-    const m = Math.floor(ms / 60000);
-    if (m < 1) return '1분 미만';
-    if (m < 60) return m + '분';
-    return Math.floor(m / 60) + '시간' + (m % 60 ? ' ' + (m % 60) + '분' : '');
-  };
-  const since = ms => ms < 60000 ? '방금' : dur(ms) + '째';
-  const openOf = bid => rentLog.find(r => r.bid === bid && !r.back);
-
-  const renderRent = () => {
-    const now = Date.now();
-    let outN = 0;
-    $('rl').innerHTML = RENT_BOOKS.map(it => {
-      const o = openOf(it.id);
-      if (o) outN += 1;
-      const meta = o ? `${hm(new Date(o.out))} 대여 · ${since(now - o.out)}` : '대여 가능';
-      return `<li class="rr${o ? ' out' : ''}"><span><span class="rt">${esc(it.t)}</span><span class="rm">${meta}</span></span><button class="rb" type="button" data-bid="${it.id}">${o ? '반납' : '대여'}</button></li>`;
-    }).join('');
-    $('rsum').innerHTML = `대여 중 <b>${outN}권</b> · 있음 ${RENT_BOOKS.length - outN}권`;
-
-    const recent = [...rentLog].sort((a, b) => b.out - a.out).slice(0, 100);
-    if (!recent.length) {
-      $('rlog').innerHTML = '<h4>대여 기록</h4><p class="empty">아직 대여 기록이 없어요.</p>';
-      return;
-    }
-    let html = '<h4>대여 기록</h4>';
-    let day = '';
-    for (const r of recent) {
-      const od = new Date(r.out);
-      const k = keyOf(od);
-      if (k !== day) {
-        if (day) html += '</ul>';
-        day = k;
-        html += `<p class="lgd">${od.getMonth() + 1}월 ${od.getDate()}일 (${DOW[od.getDay()]})</p><ul class="lines lgl">`;
-      }
-      let back = '대여 중';
-      if (r.back) {
-        const bd = new Date(r.back);
-        back = keyOf(bd) === k ? hm(bd) : `${bd.getMonth() + 1}/${bd.getDate()} ${hm(bd)}`;
-      }
-      html += `<li class="${r.back ? '' : 'open'}"><span class="nm">${esc(r.n)}</span><span class="tm">${hm(od)} → ${back}</span><span class="du">${r.back ? dur(r.back - r.out) : since(now - r.out)}</span></li>`;
-    }
-    $('rlog').innerHTML = html + '</ul>';
-  };
-
-  $('rl').addEventListener('click', e => {
-    const b = e.target.closest('.rb');
-    if (!b) return;
-    const bid = b.dataset.bid;
-    const it = RENT_BOOKS.find(x => x.id === bid);
-    if (!it) return;
-    const o = openOf(bid);
-    if (o) o.back = Date.now();
-    else rentLog.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), bid, n: it.t, out: Date.now(), back: null });
-    save();
-    renderRent();
-    buzz();
-  });
-
-  const VIEWS = { calc: renderCalc, rent: renderRent, cal: renderCal };
+  const VIEWS = { calc: renderCalc, cal: renderCal };
   let curTab = 'calc';
   const setTab = name => {
     curTab = name;
@@ -525,7 +431,6 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     VIEWS[name]();
   };
   for (const v in VIEWS) $('t-' + v).addEventListener('click', () => setTab(v));
-  setInterval(() => { if (curTab === 'rent' && !document.hidden) renderRent(); }, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) VIEWS[curTab](); });
 
   renderCalc();
